@@ -6,8 +6,8 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from autodb.db.introspection import ColumnInfo, get_table_columns
-from autodb.services.relation_service import RelationRule, RelationService
+from pgexplore.db.introspection import ColumnInfo, get_table_columns
+from pgexplore.services.relation_service import RelationRule, RelationService
 
 
 @dataclass

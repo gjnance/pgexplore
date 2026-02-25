@@ -4,7 +4,7 @@ variable "vm_admin_username" {
 }
 variable "mysql_administrator_login" {
     type = string
-    default = "autodb_user"
+    default = "pgexplore_user"
 }
 variable "mysql_administrator_login_password" {
     type = string

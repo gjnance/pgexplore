@@ -6,7 +6,7 @@ from typing import Any
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from autodb.db.models import Rule
+from pgexplore.db.models import Rule
 
 
 @dataclass

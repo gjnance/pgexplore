@@ -1,10 +1,10 @@
 [tool.poetry]
-name = "autodb"
+name = "pgexplore"
 version = "2.0.0"
-description = "AutoDB - Database Browser with Relational Display"
+description = "pgexplore - Database Browser with Relational Display"
 authors = ["Nance"]
 readme = "README.md"
-packages = [{include = "autodb", from = "src"}]
+packages = [{include = "pgexplore", from = "src"}]
 
 [tool.poetry.dependencies]
 python = "^3.11"
@@ -27,6 +27,8 @@ pytest-asyncio = "^0.23.3"
 httpx = "^0.26.0"
 ruff = "^0.1.13"
 mypy = "^1.8.0"
+pytest-playwright = "^0.4.4"
+pre-commit = "^3.6.0"
 
 [build-system]
 requires = ["poetry-core"]

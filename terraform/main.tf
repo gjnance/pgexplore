@@ -5,7 +5,7 @@
 # - Azure Container Apps Environment
 # - Azure Container App with scale-to-zero
 # - Log Analytics Workspace
-# - Virtual Network with private subnets
+# - Virtual Network with private subnets (when enable_private_networking = true)
 
 terraform {
   required_version = ">= 1.1.0"
@@ -24,13 +24,12 @@ terraform {
     }
   }
 
-  # Uncomment to use Terraform Cloud
-  # cloud {
-  #   organization = "Nance"
-  #   workspaces {
-  #     name = "autodb-dev"
-  #   }
-  # }
+  cloud {
+    organization = "Nance"
+    workspaces {
+      tags = ["pgexplore"]
+    }
+  }
 }
 
 provider "azurerm" {
@@ -51,7 +50,7 @@ resource "random_string" "suffix" {
 locals {
   resource_suffix = random_string.suffix.result
   common_tags = {
-    Application = "AutoDB"
+    Application = "pgexplore"
     Environment = var.environment
     ManagedBy   = "Terraform"
   }
@@ -59,14 +58,14 @@ locals {
 
 # Resource Group
 resource "azurerm_resource_group" "main" {
-  name     = "rg-autodb-${var.environment}"
+  name     = "rg-pgexplore-${var.environment}"
   location = var.location
   tags     = local.common_tags
 }
 
 # Log Analytics Workspace
 resource "azurerm_log_analytics_workspace" "main" {
-  name                = "log-autodb-${local.resource_suffix}"
+  name                = "log-pgexplore-${local.resource_suffix}"
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
   sku                 = "PerGB2018"
@@ -74,20 +73,22 @@ resource "azurerm_log_analytics_workspace" "main" {
   tags                = local.common_tags
 }
 
-# Virtual Network
+# Virtual Network (private networking only)
 resource "azurerm_virtual_network" "main" {
-  name                = "vnet-autodb-${var.environment}"
+  count               = var.enable_private_networking ? 1 : 0
+  name                = "vnet-pgexplore-${var.environment}"
   address_space       = ["10.0.0.0/16"]
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
   tags                = local.common_tags
 }
 
-# Subnet for Container Apps
+# Subnet for Container Apps (private networking only)
 resource "azurerm_subnet" "container_apps" {
+  count                = var.enable_private_networking ? 1 : 0
   name                 = "snet-container-apps"
   resource_group_name  = azurerm_resource_group.main.name
-  virtual_network_name = azurerm_virtual_network.main.name
+  virtual_network_name = azurerm_virtual_network.main[0].name
   address_prefixes     = ["10.0.1.0/23"]
 
   delegation {
@@ -99,11 +100,12 @@ resource "azurerm_subnet" "container_apps" {
   }
 }
 
-# Subnet for PostgreSQL
+# Subnet for PostgreSQL (private networking only)
 resource "azurerm_subnet" "postgres" {
+  count                = var.enable_private_networking ? 1 : 0
   name                 = "snet-postgres"
   resource_group_name  = azurerm_resource_group.main.name
-  virtual_network_name = azurerm_virtual_network.main.name
+  virtual_network_name = azurerm_virtual_network.main[0].name
   address_prefixes     = ["10.0.4.0/24"]
   service_endpoints    = ["Microsoft.Storage"]
 
@@ -118,23 +120,25 @@ resource "azurerm_subnet" "postgres" {
   }
 }
 
-# Private DNS Zone for PostgreSQL
+# Private DNS Zone for PostgreSQL (private networking only)
 resource "azurerm_private_dns_zone" "postgres" {
+  count               = var.enable_private_networking ? 1 : 0
   name                = "privatelink.postgres.database.azure.com"
   resource_group_name = azurerm_resource_group.main.name
   tags                = local.common_tags
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "postgres" {
+  count                 = var.enable_private_networking ? 1 : 0
   name                  = "postgres-vnet-link"
-  private_dns_zone_name = azurerm_private_dns_zone.postgres.name
-  virtual_network_id    = azurerm_virtual_network.main.id
+  private_dns_zone_name = azurerm_private_dns_zone.postgres[0].name
+  virtual_network_id    = azurerm_virtual_network.main[0].id
   resource_group_name   = azurerm_resource_group.main.name
 }
 
 # Azure Container Registry
 resource "azurerm_container_registry" "main" {
-  name                = "acrautodb${local.resource_suffix}"
+  name                = "acrpgexplore${local.resource_suffix}"
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
   sku                 = "Basic"
@@ -144,12 +148,12 @@ resource "azurerm_container_registry" "main" {
 
 # PostgreSQL Flexible Server
 resource "azurerm_postgresql_flexible_server" "main" {
-  name                   = "psql-autodb-${local.resource_suffix}"
+  name                   = "psql-pgexplore-${local.resource_suffix}"
   resource_group_name    = azurerm_resource_group.main.name
   location               = azurerm_resource_group.main.location
   version                = "15"
-  delegated_subnet_id    = azurerm_subnet.postgres.id
-  private_dns_zone_id    = azurerm_private_dns_zone.postgres.id
+  delegated_subnet_id    = var.enable_private_networking ? azurerm_subnet.postgres[0].id : null
+  private_dns_zone_id    = var.enable_private_networking ? azurerm_private_dns_zone.postgres[0].id : null
   administrator_login    = var.postgres_admin_username
   administrator_password = var.postgres_admin_password
   zone                   = "1"
@@ -161,14 +165,25 @@ resource "azurerm_postgresql_flexible_server" "main" {
   backup_retention_days        = 7
   geo_redundant_backup_enabled = false
 
+  public_network_access_enabled = !var.enable_private_networking
+
   tags = local.common_tags
 
   depends_on = [azurerm_private_dns_zone_virtual_network_link.postgres]
 }
 
+# Allow all public access when private networking is disabled (pre-release)
+resource "azurerm_postgresql_flexible_server_firewall_rule" "allow_all" {
+  count            = var.enable_private_networking ? 0 : 1
+  name             = "allow-all"
+  server_id        = azurerm_postgresql_flexible_server.main.id
+  start_ip_address = "0.0.0.0"
+  end_ip_address   = "255.255.255.255"
+}
+
 # PostgreSQL Database
-resource "azurerm_postgresql_flexible_server_database" "autodb" {
-  name      = "autodb"
+resource "azurerm_postgresql_flexible_server_database" "pgexplore" {
+  name      = "pgexplore"
   server_id = azurerm_postgresql_flexible_server.main.id
   charset   = "utf8"
   collation = "en_US.utf8"
@@ -176,19 +191,19 @@ resource "azurerm_postgresql_flexible_server_database" "autodb" {
 
 # Container Apps Environment
 resource "azurerm_container_app_environment" "main" {
-  name                       = "cae-autodb-${var.environment}"
+  name                       = "cae-pgexplore-${var.environment}"
   location                   = azurerm_resource_group.main.location
   resource_group_name        = azurerm_resource_group.main.name
   log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
-  infrastructure_subnet_id   = azurerm_subnet.container_apps.id
+  infrastructure_subnet_id   = var.enable_private_networking ? azurerm_subnet.container_apps[0].id : null
 
   tags = local.common_tags
 }
 
 # Azure AD App Registration (for OAuth2)
-resource "azuread_application" "autodb" {
+resource "azuread_application" "pgexplore" {
   count        = var.enable_auth ? 1 : 0
-  display_name = "AutoDB-${var.environment}"
+  display_name = "pgexplore-${var.environment}"
 
   web {
     redirect_uris = [
@@ -211,29 +226,29 @@ resource "azuread_application" "autodb" {
   }
 }
 
-resource "azuread_application_password" "autodb" {
+resource "azuread_application_password" "pgexplore" {
   count          = var.enable_auth ? 1 : 0
-  application_id = azuread_application.autodb[0].id
-  display_name   = "AutoDB Client Secret"
+  application_id = azuread_application.pgexplore[0].id
+  display_name   = "pgexplore Client Secret"
 }
 
 # Container App
 resource "azurerm_container_app" "main" {
-  name                         = "ca-autodb-${var.environment}"
+  name                         = "ca-pgexplore-${var.environment}"
   container_app_environment_id = azurerm_container_app_environment.main.id
   resource_group_name          = azurerm_resource_group.main.name
   revision_mode                = "Single"
 
   template {
     container {
-      name   = "autodb"
-      image  = "${azurerm_container_registry.main.login_server}/autodb:latest"
+      name   = "pgexplore"
+      image  = "${azurerm_container_registry.main.login_server}/pgexplore:latest"
       cpu    = 0.25
       memory = "0.5Gi"
 
       env {
         name  = "DATABASE_URL"
-        value = "postgresql+asyncpg://${var.postgres_admin_username}:${var.postgres_admin_password}@${azurerm_postgresql_flexible_server.main.fqdn}:5432/autodb"
+        value = "postgresql+asyncpg://${var.postgres_admin_username}:${var.postgres_admin_password}@${azurerm_postgresql_flexible_server.main.fqdn}:5432/pgexplore"
       }
 
       env {
@@ -245,7 +260,7 @@ resource "azurerm_container_app" "main" {
         for_each = var.enable_auth ? [1] : []
         content {
           name  = "AZURE_CLIENT_ID"
-          value = azuread_application.autodb[0].client_id
+          value = azuread_application.pgexplore[0].client_id
         }
       }
 
@@ -326,7 +341,7 @@ resource "azurerm_container_app" "main" {
     for_each = var.enable_auth ? [1] : []
     content {
       name  = "azure-client-secret"
-      value = azuread_application_password.autodb[0].value
+      value = azuread_application_password.pgexplore[0].value
     }
   }
 

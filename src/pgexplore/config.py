@@ -11,15 +11,15 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # Database
-    database_url: str = "postgresql+asyncpg://autodb:autodb@localhost:5432/autodb"
+    database_url: str = "postgresql+asyncpg://pgexplore:pgexplore@localhost:5432/pgexplore"
 
-    # AutoDB metadata tables
-    autodb_rules_table: str = "autodb.autodb_rules"
-    autodb_prefs_table: str = "autodb.autodb_prefs"
+    # pgexplore metadata tables
+    pgexplore_rules_table: str = "pgexplore.rules"
+    pgexplore_prefs_table: str = "pgexplore.user_preferences"
 
     # Session
     secret_key: str = "change-me-in-production"
-    session_cookie_name: str = "autodb_session"
+    session_cookie_name: str = "pgexplore_session"
 
     # Azure AD Authentication
     azure_client_id: str = ""

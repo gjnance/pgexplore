@@ -8,8 +8,8 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
-from autodb.auth.azure_ad import User
-from autodb.config import get_settings
+from pgexplore.auth.azure_ad import User
+from pgexplore.config import get_settings
 
 
 class AuthMiddleware(BaseHTTPMiddleware):

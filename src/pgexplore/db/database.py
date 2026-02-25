@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from autodb.config import get_settings
+from pgexplore.config import get_settings
 
 settings = get_settings()
 

@@ -1,0 +1,32 @@
+name: Teardown Pre-Release Environment
+
+on:
+  workflow_dispatch:
+
+jobs:
+  teardown:
+    name: Teardown Pre-Release
+    runs-on: ubuntu-latest
+    env:
+      TF_WORKSPACE: pgexplore-pre-release
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          cli_config_credentials_token: ${{ secrets.TF_API_TOKEN }}
+
+      - name: Terraform Init
+        working-directory: terraform
+        run: terraform init
+
+      - name: Terraform Destroy
+        working-directory: terraform
+        run: |
+          terraform destroy -auto-approve \
+            -var="environment=pre-release" \
+            -var="enable_private_networking=false" \
+            -var="postgres_admin_password=${{ secrets.PRE_RELEASE_POSTGRES_PASSWORD }}" \
+            -var="app_secret_key=${{ secrets.PRE_RELEASE_APP_SECRET_KEY }}"

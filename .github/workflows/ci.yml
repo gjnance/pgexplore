@@ -1,10 +1,11 @@
 name: CI
 
 on:
+  workflow_call:
   pull_request:
-    branches: [main, prod]
+    branches: [main, prod, pre-release]
   push:
-    branches: [main]
+    branches: [main, pre-release]
 
 jobs:
   lint:
@@ -46,7 +47,7 @@ jobs:
         run: poetry run ruff format --check src/
 
       - name: Run mypy
-        run: poetry run mypy src/autodb/
+        run: poetry run mypy src/pgexplore/
 
   test:
     name: Test
@@ -55,9 +56,9 @@ jobs:
       postgres:
         image: postgres:15-alpine
         env:
-          POSTGRES_USER: autodb
-          POSTGRES_PASSWORD: autodb
-          POSTGRES_DB: autodb
+          POSTGRES_USER: pgexplore
+          POSTGRES_PASSWORD: pgexplore
+          POSTGRES_DB: pgexplore
         ports:
           - 5432:5432
         options: >-
@@ -99,14 +100,14 @@ jobs:
         run: psql -f migrations/init.sql
         env:
           PGHOST: localhost
-          PGUSER: autodb
-          PGPASSWORD: autodb
-          PGDATABASE: autodb
+          PGUSER: pgexplore
+          PGPASSWORD: pgexplore
+          PGDATABASE: pgexplore
 
       - name: Run tests
-        run: poetry run pytest tests/ -v
+        run: poetry run pytest tests/ --ignore=tests/functional/ -v
         env:
-          DATABASE_URL: postgresql+asyncpg://autodb:autodb@localhost:5432/autodb
+          DATABASE_URL: postgresql+asyncpg://pgexplore:pgexplore@localhost:5432/pgexplore
 
   build:
     name: Build Docker Image
@@ -122,6 +123,6 @@ jobs:
         with:
           context: .
           push: false
-          tags: autodb:${{ github.sha }}
+          tags: pgexplore:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

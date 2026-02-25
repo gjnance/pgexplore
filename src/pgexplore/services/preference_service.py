@@ -3,7 +3,7 @@
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from autodb.db.models import UserPreference
+from pgexplore.db.models import UserPreference
 
 
 class PreferenceService:

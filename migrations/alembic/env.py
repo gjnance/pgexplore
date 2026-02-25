@@ -8,8 +8,8 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from autodb.config import get_settings
-from autodb.db.models import Base
+from pgexplore.config import get_settings
+from pgexplore.db.models import Base
 
 config = context.config
 

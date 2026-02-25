@@ -13,7 +13,7 @@ variable "environment" {
 variable "postgres_admin_username" {
   description = "PostgreSQL administrator username"
   type        = string
-  default     = "autodb_admin"
+  default     = "pgexplore_admin"
 }
 
 variable "postgres_admin_password" {
@@ -33,4 +33,10 @@ variable "enable_auth" {
   description = "Enable Azure AD authentication"
   type        = bool
   default     = false
+}
+
+variable "enable_private_networking" {
+  description = "Use private VNet for PostgreSQL and Container Apps (true for prod)"
+  type        = bool
+  default     = true
 }

@@ -20,7 +20,7 @@ class Rule(Base):
     """
 
     __tablename__ = "rules"
-    __table_args__ = {"schema": "autodb"}
+    __table_args__ = {"schema": "pgexplore"}
 
     id: Mapped[int] = mapped_column(primary_key=True)
     schema_name: Mapped[str] = mapped_column(String(128), nullable=False)
@@ -39,7 +39,7 @@ class UserPreference(Base):
     """
 
     __tablename__ = "user_preferences"
-    __table_args__ = {"schema": "autodb"}
+    __table_args__ = {"schema": "pgexplore"}
 
     id: Mapped[int] = mapped_column(primary_key=True)
     schema_name: Mapped[str | None] = mapped_column(String(128))
@@ -57,7 +57,7 @@ class UserRole(Base):
     """
 
     __tablename__ = "user_roles"
-    __table_args__ = {"schema": "autodb"}
+    __table_args__ = {"schema": "pgexplore"}
 
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)

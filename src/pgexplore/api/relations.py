@@ -5,12 +5,12 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from autodb.auth import get_current_user
-from autodb.auth.azure_ad import User
-from autodb.db import get_db
-from autodb.db.models import Rule
-from autodb.dependencies import get_templates
-from autodb.services import Role
+from pgexplore.auth import get_current_user
+from pgexplore.auth.azure_ad import User
+from pgexplore.db import get_db
+from pgexplore.db.models import Rule
+from pgexplore.dependencies import get_templates
+from pgexplore.services import Role
 
 router = APIRouter(tags=["relations"])
 

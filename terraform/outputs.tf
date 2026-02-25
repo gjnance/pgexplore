@@ -31,7 +31,7 @@ output "postgres_server_fqdn" {
 
 output "postgres_database_name" {
   description = "PostgreSQL database name"
-  value       = azurerm_postgresql_flexible_server_database.autodb.name
+  value       = azurerm_postgresql_flexible_server_database.pgexplore.name
 }
 
 output "container_app_name" {
@@ -41,7 +41,7 @@ output "container_app_name" {
 
 output "azure_ad_client_id" {
   description = "Azure AD application client ID (if auth enabled)"
-  value       = var.enable_auth ? azuread_application.autodb[0].client_id : null
+  value       = var.enable_auth ? azuread_application.pgexplore[0].client_id : null
 }
 
 output "log_analytics_workspace_id" {

@@ -5,7 +5,7 @@ from enum import Enum
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from autodb.db.models import UserRole
+from pgexplore.db.models import UserRole
 
 
 class Role(str, Enum):
@@ -18,7 +18,7 @@ class Role(str, Enum):
 
 
 # Schemas that require admin role to view
-ADMIN_ONLY_SCHEMAS = {"autodb", "public", "pg_catalog", "information_schema"}
+ADMIN_ONLY_SCHEMAS = {"pgexplore", "public", "pg_catalog", "information_schema"}
 
 
 class RoleService:

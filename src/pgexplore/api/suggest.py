@@ -4,9 +4,9 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from autodb.db import get_db
-from autodb.dependencies import get_templates
-from autodb.services import RelationService
+from pgexplore.db import get_db
+from pgexplore.dependencies import get_templates
+from pgexplore.services import RelationService
 
 router = APIRouter(tags=["suggest"])
 

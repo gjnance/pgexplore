@@ -9,10 +9,10 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from autodb.config import get_settings
-from autodb.db.database import get_db
-from autodb.db.models import Base
-from autodb.main import app
+from pgexplore.config import get_settings
+from pgexplore.db.database import get_db
+from pgexplore.db.models import Base
+from pgexplore.main import app
 
 settings = get_settings()
 

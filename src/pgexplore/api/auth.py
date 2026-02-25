@@ -6,12 +6,12 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from autodb.auth.azure_ad import AzureADAuth
-from autodb.auth.middleware import AuthMiddleware
-from autodb.config import get_settings
-from autodb.db import get_db
-from autodb.dependencies import get_templates
-from autodb.services import Role, RoleService
+from pgexplore.auth.azure_ad import AzureADAuth
+from pgexplore.auth.middleware import AuthMiddleware
+from pgexplore.config import get_settings
+from pgexplore.db import get_db
+from pgexplore.dependencies import get_templates
+from pgexplore.services import Role, RoleService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -142,7 +142,7 @@ async def auth_status(request: Request) -> HTMLResponse:
     templates = get_templates()
     settings = get_settings()
 
-    from autodb.auth import get_current_user
+    from pgexplore.auth import get_current_user
 
     user = get_current_user(request)
 

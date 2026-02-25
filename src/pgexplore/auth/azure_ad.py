@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import msal
 
-from autodb.config import get_settings
+from pgexplore.config import get_settings
 
 
 @dataclass

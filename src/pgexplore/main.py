@@ -7,13 +7,13 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
-from autodb.api import admin_router, auth_router, browser_router, crud_router, relations_router, suggest_router
-from autodb.auth import get_current_user
-from autodb.auth.azure_ad import User
-from autodb.auth.middleware import AuthMiddleware
-from autodb.config import get_settings
-from autodb.db.database import engine
-from autodb.dependencies import get_templates
+from pgexplore.api import admin_router, auth_router, browser_router, crud_router, relations_router, suggest_router
+from pgexplore.auth import get_current_user
+from pgexplore.auth.azure_ad import User
+from pgexplore.auth.middleware import AuthMiddleware
+from pgexplore.config import get_settings
+from pgexplore.db.database import engine
+from pgexplore.dependencies import get_templates
 
 
 @asynccontextmanager

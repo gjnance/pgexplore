@@ -8,12 +8,12 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from autodb.auth import get_current_user
-from autodb.auth.azure_ad import User
-from autodb.db import get_db
-from autodb.db.introspection import get_table_info
-from autodb.dependencies import get_templates
-from autodb.services import PreferenceService, Role, RoleService, TableService
+from pgexplore.auth import get_current_user
+from pgexplore.auth.azure_ad import User
+from pgexplore.db import get_db
+from pgexplore.db.introspection import get_table_info
+from pgexplore.dependencies import get_templates
+from pgexplore.services import PreferenceService, Role, RoleService, TableService
 
 router = APIRouter(tags=["crud"])
 
@@ -42,7 +42,7 @@ async def get_table_data(
     """Get table data as HTML table.
 
     Supports filtering with WHERE clause, ordering, and pagination.
-    Resolves foreign key display values via autodb_rules.
+    Resolves foreign key display values via pgexplore_rules.
     """
     templates = get_templates()
 
@@ -119,7 +119,7 @@ async def get_insert_form(
     templates = get_templates()
     table_info = await get_table_info(db, schema, table)
 
-    from autodb.services import RelationService
+    from pgexplore.services import RelationService
 
     relation_service = RelationService(db)
     relations = await relation_service.get_relations_for_table(schema, table)
@@ -179,7 +179,7 @@ async def get_edit_form(
     if not row:
         raise HTTPException(status_code=404, detail="Row not found")
 
-    from autodb.services import RelationService
+    from pgexplore.services import RelationService
 
     relation_service = RelationService(db)
     relations = await relation_service.get_relations_for_table(schema, table)

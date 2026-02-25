@@ -17,7 +17,7 @@ terraform {
   cloud {
     organization = "Nance"
     workspaces {
-      name = "autodb-dev"
+      name = "pgexplore-dev"
     }
   }
 }
@@ -29,33 +29,33 @@ provider "azurerm" {
 provider "tls" {
 }
 
-resource "azurerm_resource_group" "autodb" {
-  name     = "autodb-resource-group"
+resource "azurerm_resource_group" "pgexplore" {
+  name     = "pgexplore-resource-group"
   location = "East US"
   tags = {
-    Environment = "AutoDB Resource Group"
+    Environment = "pgexplore Resource Group"
     Team = "Team Terminix"
   }
 }
 
-resource "azurerm_virtual_network" "autodb" {
-  name                = "autodb-vnet"
+resource "azurerm_virtual_network" "pgexplore" {
+  name                = "pgexplore-vnet"
   address_space       = ["10.0.0.0/16"]
-  location            = azurerm_resource_group.autodb.location
-  resource_group_name = azurerm_resource_group.autodb.name
+  location            = azurerm_resource_group.pgexplore.location
+  resource_group_name = azurerm_resource_group.pgexplore.name
 }
 
-resource "azurerm_subnet" "autodb" {
+resource "azurerm_subnet" "pgexplore" {
   name                 = "vnet-internal"
-  resource_group_name  = azurerm_resource_group.autodb.name
-  virtual_network_name = azurerm_virtual_network.autodb.name
+  resource_group_name  = azurerm_resource_group.pgexplore.name
+  virtual_network_name = azurerm_virtual_network.pgexplore.name
   address_prefixes     = ["10.0.10.0/24"]
 }
 
-resource "azurerm_subnet" "autodb-mysql" {
+resource "azurerm_subnet" "pgexplore-mysql" {
   name                 = "vnet-mysql"
-  resource_group_name  = azurerm_resource_group.autodb.name
-  virtual_network_name = azurerm_virtual_network.autodb.name
+  resource_group_name  = azurerm_resource_group.pgexplore.name
+  virtual_network_name = azurerm_virtual_network.pgexplore.name
   address_prefixes     = ["10.0.20.0/24"]
   service_endpoints    = ["Microsoft.Storage"]
 
@@ -71,52 +71,52 @@ resource "azurerm_subnet" "autodb-mysql" {
   }
 }
 
-resource "azurerm_network_interface" "autodb" {
-  name                = "autodb-nic"
-  location            = azurerm_resource_group.autodb.location
-  resource_group_name = azurerm_resource_group.autodb.name
+resource "azurerm_network_interface" "pgexplore" {
+  name                = "pgexplore-nic"
+  location            = azurerm_resource_group.pgexplore.location
+  resource_group_name = azurerm_resource_group.pgexplore.name
 
   ip_configuration {
     name                          = "internal"
-    subnet_id                     = azurerm_subnet.autodb.id
+    subnet_id                     = azurerm_subnet.pgexplore.id
     private_ip_address_allocation = "Static"
     private_ip_address            = "10.0.10.10"
-    public_ip_address_id          = azurerm_public_ip.autodb.id
+    public_ip_address_id          = azurerm_public_ip.pgexplore.id
   }
 }
 
-resource "azurerm_private_dns_zone" "autodb" {
-  name                = "autodb.mysql.database.azure.com"
-  resource_group_name = azurerm_resource_group.autodb.name
+resource "azurerm_private_dns_zone" "pgexplore" {
+  name                = "pgexplore.mysql.database.azure.com"
+  resource_group_name = azurerm_resource_group.pgexplore.name
 }
 
-resource "azurerm_private_dns_zone_virtual_network_link" "autodb" {
-  name                  = "autodb-vnet-zone.com"
-  private_dns_zone_name = azurerm_private_dns_zone.autodb.name
-  virtual_network_id    = azurerm_virtual_network.autodb.id
-  resource_group_name   = azurerm_resource_group.autodb.name
+resource "azurerm_private_dns_zone_virtual_network_link" "pgexplore" {
+  name                  = "pgexplore-vnet-zone.com"
+  private_dns_zone_name = azurerm_private_dns_zone.pgexplore.name
+  virtual_network_id    = azurerm_virtual_network.pgexplore.id
+  resource_group_name   = azurerm_resource_group.pgexplore.name
 }
 
-resource "azurerm_public_ip" "autodb" {
-  name                = "autodb-public-ip"
-  location            = azurerm_resource_group.autodb.location
-  resource_group_name = azurerm_resource_group.autodb.name
+resource "azurerm_public_ip" "pgexplore" {
+  name                = "pgexplore-public-ip"
+  location            = azurerm_resource_group.pgexplore.location
+  resource_group_name = azurerm_resource_group.pgexplore.name
 
   allocation_method       = "Dynamic"
   idle_timeout_in_minutes = 30
 }
 
 # ssh -i ./vm-resources/tf-cloud-init.key adbuser@<public_ip>
-resource "azurerm_linux_virtual_machine" "autodb" {
-  name                = "autodb-virtual-machine"
-  resource_group_name = azurerm_resource_group.autodb.name
-  location            = azurerm_resource_group.autodb.location
+resource "azurerm_linux_virtual_machine" "pgexplore" {
+  name                = "pgexplore-virtual-machine"
+  resource_group_name = azurerm_resource_group.pgexplore.name
+  location            = azurerm_resource_group.pgexplore.location
   size                = "Standard_B1s"
   admin_username      = var.vm_admin_username
   disable_password_authentication = true
 
   network_interface_ids = [
-    azurerm_network_interface.autodb.id,
+    azurerm_network_interface.pgexplore.id,
   ]
 
   admin_ssh_key {
@@ -137,21 +137,21 @@ resource "azurerm_linux_virtual_machine" "autodb" {
   }
 
   custom_data = base64encode(templatefile("${path.module}/vm-resources/adb-setup.sh", {
-    MYSQL_HOST = azurerm_mysql_flexible_server.autodb.fqdn,
+    MYSQL_HOST = azurerm_mysql_flexible_server.pgexplore.fqdn,
     MYSQL_USER = var.mysql_administrator_login,
     MYSQL_PASS = var.mysql_administrator_login_password
   }))
   
   depends_on = [
-    azurerm_private_dns_zone_virtual_network_link.autodb,
-    azurerm_mysql_flexible_server.autodb
+    azurerm_private_dns_zone_virtual_network_link.pgexplore,
+    azurerm_mysql_flexible_server.pgexplore
   ]
 }
 
-resource "azurerm_network_security_group" "autodb" {
-  name                = "autodb-security-group"
-  location            = azurerm_resource_group.autodb.location
-  resource_group_name = azurerm_resource_group.autodb.name
+resource "azurerm_network_security_group" "pgexplore" {
+  name                = "pgexplore-security-group"
+  location            = azurerm_resource_group.pgexplore.location
+  resource_group_name = azurerm_resource_group.pgexplore.name
 
   security_rule {
     name                       = "SSH"
@@ -177,22 +177,22 @@ resource "azurerm_network_security_group" "autodb" {
   }
 }
 
-resource "azurerm_network_interface_security_group_association" "autodb" {
-  network_interface_id         = azurerm_network_interface.autodb.id
-  network_security_group_id    = azurerm_network_security_group.autodb.id
+resource "azurerm_network_interface_security_group_association" "pgexplore" {
+  network_interface_id         = azurerm_network_interface.pgexplore.id
+  network_security_group_id    = azurerm_network_security_group.pgexplore.id
 }
 
-resource "azurerm_mysql_flexible_server" "autodb" {
-  name                   = "autodb-mysql-server"
-  resource_group_name    = azurerm_resource_group.autodb.name
-  location               = azurerm_resource_group.autodb.location
+resource "azurerm_mysql_flexible_server" "pgexplore" {
+  name                   = "pgexplore-mysql-server"
+  resource_group_name    = azurerm_resource_group.pgexplore.name
+  location               = azurerm_resource_group.pgexplore.location
   administrator_login    = var.mysql_administrator_login
   administrator_password = var.mysql_administrator_login_password
   backup_retention_days  = 7
-  delegated_subnet_id    = azurerm_subnet.autodb-mysql.id
-  private_dns_zone_id    = azurerm_private_dns_zone.autodb.id
+  delegated_subnet_id    = azurerm_subnet.pgexplore-mysql.id
+  private_dns_zone_id    = azurerm_private_dns_zone.pgexplore.id
   sku_name               = "B_Standard_B1s"
   zone                   = 1
 
-  depends_on = [azurerm_private_dns_zone_virtual_network_link.autodb]
+  depends_on = [azurerm_private_dns_zone_virtual_network_link.pgexplore]
 }

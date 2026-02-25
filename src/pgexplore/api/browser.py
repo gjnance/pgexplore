@@ -4,12 +4,12 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from autodb.auth import get_current_user
-from autodb.auth.azure_ad import User
-from autodb.db import get_db
-from autodb.db.introspection import get_schemas, get_table_columns, get_tables
-from autodb.dependencies import get_templates
-from autodb.services import PreferenceService, Role, RoleService
+from pgexplore.auth import get_current_user
+from pgexplore.auth.azure_ad import User
+from pgexplore.db import get_db
+from pgexplore.db.introspection import get_schemas, get_table_columns, get_tables
+from pgexplore.dependencies import get_templates
+from pgexplore.services import PreferenceService, Role, RoleService
 
 router = APIRouter(tags=["browser"])
 
