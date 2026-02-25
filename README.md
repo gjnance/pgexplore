@@ -50,6 +50,15 @@ A web-based PostgreSQL database browser with relational display and CRUD operati
    docker compose down -v
    ```
 
+### Troubleshooting: Port Already in Use
+
+If `docker compose up` fails with `port is already allocated` on 5432 or 8000, a previous pgexplore instance may still be running. Stop it first:
+
+```bash
+docker compose down
+docker compose up -d --build
+```
+
 ### Environment Variables
 
 | Variable | Default | Description |
