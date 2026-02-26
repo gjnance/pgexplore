@@ -33,9 +33,8 @@ async def get_suggestions(
     """
     templates = get_templates()
 
-    full_table = f"{schema}.{table}"
     service = RelationService(db)
-    rule = await service.get_relation_for_column(full_table, column)
+    rule = await service.get_relation_for_column(schema, table, column)
 
     if not rule:
         return templates.TemplateResponse(

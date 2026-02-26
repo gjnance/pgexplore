@@ -1,66 +1,47 @@
 """Pytest configuration and fixtures."""
 
-import asyncio
-from collections.abc import AsyncGenerator, Generator
+from collections.abc import AsyncGenerator
 
-import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from pgexplore.auth import get_current_user
+from pgexplore.auth.azure_ad import User
 from pgexplore.config import get_settings
 from pgexplore.db.database import get_db
-from pgexplore.db.models import Base
 from pgexplore.main import app
 
 settings = get_settings()
 
 
-@pytest.fixture(scope="session")
-def event_loop() -> Generator[asyncio.AbstractEventLoop, None, None]:
-    """Create event loop for async tests."""
-    loop = asyncio.get_event_loop_policy().new_event_loop()
-    yield loop
-    loop.close()
-
-
-@pytest_asyncio.fixture(scope="session")
-async def test_engine():
-    """Create test database engine."""
-    engine = create_async_engine(
-        settings.database_url,
-        echo=False,
-    )
-    yield engine
+@pytest_asyncio.fixture
+async def db_session() -> AsyncGenerator[AsyncSession, None]:
+    """Create a test database session."""
+    engine = create_async_engine(settings.database_url, echo=False)
+    factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+    async with factory() as session:
+        yield session
     await engine.dispose()
 
 
-@pytest_asyncio.fixture(scope="session")
-async def test_session_factory(test_engine):
-    """Create session factory for tests."""
-    return async_sessionmaker(
-        test_engine,
-        class_=AsyncSession,
-        expire_on_commit=False,
-    )
-
-
 @pytest_asyncio.fixture
-async def db_session(test_session_factory) -> AsyncGenerator[AsyncSession, None]:
-    """Create a test database session."""
-    async with test_session_factory() as session:
-        yield session
-
-
-@pytest_asyncio.fixture
-async def client(db_session) -> AsyncGenerator[AsyncClient, None]:
-    """Create test client with database override."""
+async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
+    """Create test client with database override and fake admin user."""
 
     async def override_get_db() -> AsyncGenerator[AsyncSession, None]:
         yield db_session
 
+    fake_user = User(
+        id="test-id",
+        name="Test User",
+        email="test@test.com",
+        preferred_username="test_user",
+        role="admin",
+    )
+
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = lambda: fake_user
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:

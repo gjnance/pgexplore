@@ -44,18 +44,19 @@ async def test_get_table_columns(db_session: AsyncSession):
 async def test_relation_service_get_relations(db_session: AsyncSession):
     """Test getting relations for a table."""
     service = RelationService(db_session)
-    relations = await service.get_relations_for_table("pgexplore.contacts")
+    relations = await service.get_relations_for_table("sample_data", "contacts")
 
     assert "country_id" in relations
-    assert relations["country_id"].related_table == "pgexplore.countries"
-    assert relations["country_id"].display_column == "name"
+    assert relations["country_id"].map_schema == "sample_data"
+    assert relations["country_id"].map_table == "countries"
+    assert relations["country_id"].map_display == "name"
 
 
 @pytest.mark.asyncio
 async def test_relation_service_fetch_display_values(db_session: AsyncSession):
     """Test fetching display values for foreign keys."""
     service = RelationService(db_session)
-    rule = await service.get_relation_for_column("pgexplore.contacts", "country_id")
+    rule = await service.get_relation_for_column("sample_data", "contacts", "country_id")
 
     assert rule is not None
 
@@ -70,7 +71,7 @@ async def test_relation_service_fetch_display_values(db_session: AsyncSession):
 async def test_relation_service_suggestions(db_session: AsyncSession):
     """Test getting suggestions for relational fields."""
     service = RelationService(db_session)
-    rule = await service.get_relation_for_column("pgexplore.contacts", "country_id")
+    rule = await service.get_relation_for_column("sample_data", "contacts", "country_id")
 
     assert rule is not None
 
@@ -84,7 +85,7 @@ async def test_relation_service_suggestions(db_session: AsyncSession):
 async def test_table_service_select(db_session: AsyncSession):
     """Test SELECT operation with relations."""
     service = TableService(db_session)
-    result = await service.select("pgexplore", "contacts", limit=5)
+    result = await service.select("sample_data", "contacts", limit=5)
 
     assert len(result.rows) <= 5
     assert len(result.columns) > 0
@@ -102,24 +103,24 @@ async def test_table_service_select(db_session: AsyncSession):
 async def test_table_service_select_with_where(db_session: AsyncSession):
     """Test SELECT with WHERE clause."""
     service = TableService(db_session)
-    result = await service.select("pgexplore", "contacts", where="name LIKE '%Wayne%'")
+    result = await service.select("sample_data", "contacts", where="name_last LIKE '%Wayne%'")
 
     # Should find Bruce Wayne
-    assert any("Wayne" in row.get("name", "") for row in result.rows)
+    assert any("Wayne" in row.get("name_last", "") for row in result.rows)
 
 
 @pytest.mark.asyncio
 async def test_preference_service_caching(db_session: AsyncSession):
     """Test preference caching."""
-    service = PreferenceService(db_session, user="test_user")
+    service = PreferenceService(db_session, username="test_user")
 
     # Set a preference
-    value = await service.get_cached_var("pgexplore.contacts", "limit", "50", "100")
+    value = await service.get_cached_var("sample_data", "contacts", "limit", "50", "100")
     assert value == "50"
 
     # Retrieve cached value
-    cached = await service.get_cached_var("pgexplore.contacts", "limit", None, "100")
+    cached = await service.get_cached_var("sample_data", "contacts", "limit", None, "100")
     assert cached == "50"
 
     # Clean up
-    await service.clear_table_prefs("pgexplore.contacts")
+    await service.clear_table_prefs("sample_data", "contacts")

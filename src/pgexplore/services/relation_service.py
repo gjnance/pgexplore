@@ -96,6 +96,34 @@ class RelationService:
         result = await self.db.execute(query)
         return [(row[0], row[1]) for row in result.fetchall()]
 
+    async def get_suggestions(
+        self, rule: RelationRule, search_term: str = "", limit: int = 15
+    ) -> list[dict[str, Any]]:
+        """Get suggestions for a relational field, optionally filtered by search term.
+
+        Returns:
+            List of dicts with 'id' and 'display' keys.
+        """
+        if search_term:
+            query = text(f"""
+                SELECT {rule.map_column}, {rule.map_display}
+                FROM {rule.map_schema}.{rule.map_table}
+                WHERE LOWER({rule.map_display}::text) LIKE LOWER(:search)
+                ORDER BY {rule.map_display}
+                LIMIT :limit
+            """)
+            result = await self.db.execute(query, {"search": f"%{search_term}%", "limit": limit})
+        else:
+            query = text(f"""
+                SELECT {rule.map_column}, {rule.map_display}
+                FROM {rule.map_schema}.{rule.map_table}
+                ORDER BY {rule.map_display}
+                LIMIT :limit
+            """)
+            result = await self.db.execute(query, {"limit": limit})
+
+        return [{"id": row[0], "display": row[1]} for row in result.fetchall()]
+
     async def fetch_display_values(
         self, rule: RelationRule, ids: list[Any]
     ) -> dict[Any, str]:

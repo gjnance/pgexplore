@@ -32,28 +32,28 @@ async def test_list_schemas(client: AsyncClient):
 @pytest.mark.asyncio
 async def test_list_tables(client: AsyncClient):
     """Test table listing endpoint."""
-    response = await client.get("/api/tables/pgexplore")
+    response = await client.get("/api/tables/sample_data")
     assert response.status_code == 200
 
 
 @pytest.mark.asyncio
 async def test_get_table_data(client: AsyncClient):
     """Test getting table data."""
-    response = await client.get("/data/pgexplore/contacts")
+    response = await client.get("/data/sample_data/contacts")
     assert response.status_code == 200
 
 
 @pytest.mark.asyncio
 async def test_get_table_data_with_limit(client: AsyncClient):
     """Test getting table data with limit."""
-    response = await client.get("/data/pgexplore/contacts?limit=5")
+    response = await client.get("/data/sample_data/contacts?limit=5")
     assert response.status_code == 200
 
 
 @pytest.mark.asyncio
 async def test_get_insert_form(client: AsyncClient):
     """Test getting insert form."""
-    response = await client.get("/form/pgexplore/contacts")
+    response = await client.get("/form/sample_data/contacts")
     assert response.status_code == 200
     assert "form" in response.text.lower()
 
@@ -61,14 +61,14 @@ async def test_get_insert_form(client: AsyncClient):
 @pytest.mark.asyncio
 async def test_suggestions_endpoint(client: AsyncClient):
     """Test suggestions endpoint."""
-    response = await client.get("/api/suggest/pgexplore/contacts/country_id?q=")
+    response = await client.get("/api/suggest/sample_data/contacts/country_id?q=")
     assert response.status_code == 200
 
 
 @pytest.mark.asyncio
 async def test_export_csv(client: AsyncClient):
     """Test CSV export."""
-    response = await client.get("/export/pgexplore/contacts?limit=5")
+    response = await client.get("/export/sample_data/contacts?limit=5")
     assert response.status_code == 200
     assert response.headers["content-type"] == "text/csv; charset=utf-8"
 
