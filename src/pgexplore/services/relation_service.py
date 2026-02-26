@@ -28,9 +28,7 @@ class RelationService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def get_relations_for_table(
-        self, schema: str, table: str
-    ) -> dict[str, RelationRule]:
+    async def get_relations_for_table(self, schema: str, table: str) -> dict[str, RelationRule]:
         """Get all relation rules for a table.
 
         Returns:
@@ -80,19 +78,19 @@ class RelationService:
             )
         return None
 
-    async def fetch_all_options(
-        self, rule: RelationRule
-    ) -> list[tuple[Any, str]]:
+    async def fetch_all_options(self, rule: RelationRule) -> list[tuple[Any, str]]:
         """Fetch all (id, display) pairs from a relation's lookup table.
 
         Returns:
             List of (map_column_value, map_display_value) tuples, sorted by display.
         """
-        query = text(f"""
+        query = text(
+            f"""
             SELECT {rule.map_column}, {rule.map_display}
             FROM {rule.map_schema}.{rule.map_table}
             ORDER BY {rule.map_display}
-        """)
+        """
+        )
         result = await self.db.execute(query)
         return [(row[0], row[1]) for row in result.fetchall()]
 
@@ -105,28 +103,30 @@ class RelationService:
             List of dicts with 'id' and 'display' keys.
         """
         if search_term:
-            query = text(f"""
+            query = text(
+                f"""
                 SELECT {rule.map_column}, {rule.map_display}
                 FROM {rule.map_schema}.{rule.map_table}
                 WHERE LOWER({rule.map_display}::text) LIKE LOWER(:search)
                 ORDER BY {rule.map_display}
                 LIMIT :limit
-            """)
+            """
+            )
             result = await self.db.execute(query, {"search": f"%{search_term}%", "limit": limit})
         else:
-            query = text(f"""
+            query = text(
+                f"""
                 SELECT {rule.map_column}, {rule.map_display}
                 FROM {rule.map_schema}.{rule.map_table}
                 ORDER BY {rule.map_display}
                 LIMIT :limit
-            """)
+            """
+            )
             result = await self.db.execute(query, {"limit": limit})
 
         return [{"id": row[0], "display": row[1]} for row in result.fetchall()]
 
-    async def fetch_display_values(
-        self, rule: RelationRule, ids: list[Any]
-    ) -> dict[Any, str]:
+    async def fetch_display_values(self, rule: RelationRule, ids: list[Any]) -> dict[Any, str]:
         """Fetch display values for a list of IDs using a relation rule.
 
         Returns:
@@ -139,11 +139,13 @@ class RelationService:
         placeholders = ", ".join(f":id_{i}" for i in range(len(ids)))
         params = {f"id_{i}": id_val for i, id_val in enumerate(ids)}
 
-        query = text(f"""
+        query = text(
+            f"""
             SELECT {rule.map_column}, {rule.map_display}
             FROM {rule.map_schema}.{rule.map_table}
             WHERE {rule.map_column} IN ({placeholders})
-        """)
+        """
+        )
 
         result = await self.db.execute(query, params)
         return {row[0]: row[1] for row in result.fetchall()}

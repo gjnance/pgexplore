@@ -5,6 +5,7 @@ import secrets
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.responses import Response
 
 from pgexplore.auth.azure_ad import AzureADAuth
 from pgexplore.auth.middleware import AuthMiddleware
@@ -43,7 +44,7 @@ async def callback(
     state: str | None = None,
     error: str | None = None,
     db: AsyncSession = Depends(get_db),
-) -> RedirectResponse:
+) -> Response:
     """Handle Azure AD OAuth2 callback."""
     settings = get_settings()
     templates = get_templates()

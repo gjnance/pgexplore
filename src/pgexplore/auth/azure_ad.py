@@ -1,6 +1,7 @@
 """Azure AD OAuth2 authentication using MSAL."""
 
 from dataclasses import dataclass
+from typing import Any
 
 import msal
 
@@ -45,13 +46,13 @@ class AzureADAuth:
         Returns:
             URL to redirect user to for authentication
         """
-        return self.msal_app.get_authorization_request_url(
+        return self.msal_app.get_authorization_request_url(  # type: ignore[no-any-return]
             scopes=self.settings.azure_scopes,
             redirect_uri=self.settings.azure_redirect_uri,
             state=state,
         )
 
-    async def get_token_from_code(self, code: str) -> dict | None:
+    async def get_token_from_code(self, code: str) -> dict[str, Any] | None:
         """Exchange authorization code for tokens.
 
         Args:
@@ -60,7 +61,7 @@ class AzureADAuth:
         Returns:
             Token response containing access_token and id_token, or None on error
         """
-        result = self.msal_app.acquire_token_by_authorization_code(
+        result: dict[str, Any] = self.msal_app.acquire_token_by_authorization_code(
             code=code,
             scopes=self.settings.azure_scopes,
             redirect_uri=self.settings.azure_redirect_uri,
@@ -71,7 +72,7 @@ class AzureADAuth:
 
         return result
 
-    def parse_id_token(self, token_response: dict) -> User | None:
+    def parse_id_token(self, token_response: dict[str, Any]) -> User | None:
         """Parse user information from ID token claims.
 
         Args:

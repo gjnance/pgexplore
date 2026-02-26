@@ -48,25 +48,29 @@ async def get_schemas(db: AsyncSession) -> list[str]:
 
     Excludes system schemas like pg_catalog and information_schema.
     """
-    query = text("""
+    query = text(
+        """
         SELECT schema_name
         FROM information_schema.schemata
         WHERE schema_name NOT IN ('pg_catalog', 'information_schema', 'pg_toast')
         ORDER BY schema_name
-    """)
+    """
+    )
     result = await db.execute(query)
     return [row[0] for row in result.fetchall()]
 
 
 async def get_tables(db: AsyncSession, schema: str) -> list[str]:
     """Get list of tables in a schema."""
-    query = text("""
+    query = text(
+        """
         SELECT table_name
         FROM information_schema.tables
         WHERE table_schema = :schema
           AND table_type = 'BASE TABLE'
         ORDER BY table_name
-    """)
+    """
+    )
     result = await db.execute(query, {"schema": schema})
     return [row[0] for row in result.fetchall()]
 
@@ -74,7 +78,8 @@ async def get_tables(db: AsyncSession, schema: str) -> list[str]:
 async def get_table_columns(db: AsyncSession, schema: str, table: str) -> list[ColumnInfo]:
     """Get column information for a table."""
     # Get basic column info
-    columns_query = text("""
+    columns_query = text(
+        """
         SELECT
             c.column_name,
             c.data_type,
@@ -85,10 +90,12 @@ async def get_table_columns(db: AsyncSession, schema: str, table: str) -> list[C
         WHERE c.table_schema = :schema
           AND c.table_name = :table
         ORDER BY c.ordinal_position
-    """)
+    """
+    )
 
     # Get primary key columns
-    pk_query = text("""
+    pk_query = text(
+        """
         SELECT kcu.column_name
         FROM information_schema.table_constraints tc
         JOIN information_schema.key_column_usage kcu
@@ -97,7 +104,8 @@ async def get_table_columns(db: AsyncSession, schema: str, table: str) -> list[C
         WHERE tc.constraint_type = 'PRIMARY KEY'
           AND tc.table_schema = :schema
           AND tc.table_name = :table
-    """)
+    """
+    )
 
     columns_result = await db.execute(columns_query, {"schema": schema, "table": table})
     pk_result = await db.execute(pk_query, {"schema": schema, "table": table})
@@ -136,7 +144,8 @@ async def get_table_info(db: AsyncSession, schema: str, table: str) -> TableInfo
 
 async def table_exists(db: AsyncSession, schema: str, table: str) -> bool:
     """Check if a table exists."""
-    query = text("""
+    query = text(
+        """
         SELECT EXISTS (
             SELECT 1
             FROM information_schema.tables
@@ -144,6 +153,7 @@ async def table_exists(db: AsyncSession, schema: str, table: str) -> bool:
               AND table_name = :table
               AND table_type = 'BASE TABLE'
         )
-    """)
+    """
+    )
     result = await db.execute(query, {"schema": schema, "table": table})
     return result.scalar() or False

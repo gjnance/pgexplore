@@ -36,7 +36,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
                 pass
 
         response = await call_next(request)
-        return response
+        return response  # type: ignore[no-any-return]
 
     def create_session_cookie(self, user: User) -> str:
         """Create a signed session cookie value for a user."""

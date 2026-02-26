@@ -7,4 +7,11 @@ from pgexplore.api.crud import router as crud_router
 from pgexplore.api.relations import router as relations_router
 from pgexplore.api.suggest import router as suggest_router
 
-__all__ = ["browser_router", "crud_router", "suggest_router", "auth_router", "relations_router", "admin_router"]
+__all__ = [
+    "browser_router",
+    "crud_router",
+    "suggest_router",
+    "auth_router",
+    "relations_router",
+    "admin_router",
+]

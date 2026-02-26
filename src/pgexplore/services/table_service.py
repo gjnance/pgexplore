@@ -89,7 +89,7 @@ class TableService:
         query = text(" ".join(sql_parts))
         result = await self.db.execute(query, params)
 
-        rows = [dict(zip(column_names, row)) for row in result.fetchall()]
+        rows = [dict(zip(column_names, row, strict=False)) for row in result.fetchall()]
 
         # Resolve relation display values
         relation_display_values: dict[str, dict[Any, str]] = {}
@@ -138,7 +138,7 @@ class TableService:
         result = await self.db.execute(text(sql), data)
         row = result.fetchone()
         if row:
-            return dict(zip(result.keys(), row))
+            return dict(zip(result.keys(), row, strict=False))
         return None
 
     async def update(
@@ -168,7 +168,7 @@ class TableService:
             raise ValueError("Primary key columns and values required for update")
 
         # Build SET clause
-        set_parts = [f"{col} = :set_{col}" for col in data.keys()]
+        set_parts = [f"{col} = :set_{col}" for col in data]
         params = {f"set_{col}": val for col, val in data.items()}
 
         # Build WHERE clause for primary key
@@ -185,7 +185,7 @@ class TableService:
         result = await self.db.execute(text(sql), params)
         row = result.fetchone()
         if row:
-            return dict(zip(result.keys(), row))
+            return dict(zip(result.keys(), row, strict=False))
         return None
 
     async def delete(
@@ -219,7 +219,7 @@ class TableService:
         """
 
         result = await self.db.execute(text(sql), params)
-        return result.rowcount > 0
+        return result.rowcount > 0  # type: ignore[attr-defined, no-any-return]
 
     async def get_row_by_pk(
         self,
@@ -250,5 +250,5 @@ class TableService:
         result = await self.db.execute(text(sql), params)
         row = result.fetchone()
         if row:
-            return dict(zip(result.keys(), row))
+            return dict(zip(result.keys(), row, strict=False))
         return None

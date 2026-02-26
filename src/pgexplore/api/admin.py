@@ -56,7 +56,7 @@ async def add_role(
     templates = get_templates()
 
     form_data = await request.form()
-    email = form_data.get("email", "").strip().lower()
+    email = str(form_data.get("email", "")).strip().lower()
     role_str = form_data.get("role", "viewer")
 
     if not email:

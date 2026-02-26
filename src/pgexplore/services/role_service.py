@@ -36,9 +36,7 @@ class RoleService:
         if not email:
             return Role.GUEST
 
-        query = select(UserRole.role).where(
-            func.lower(UserRole.email) == email.lower()
-        )
+        query = select(UserRole.role).where(func.lower(UserRole.email) == email.lower())
         result = await self.db.execute(query)
         role_str = result.scalar_one_or_none()
 
@@ -50,9 +48,7 @@ class RoleService:
     async def set_role(self, email: str, role: Role) -> UserRole:
         """Set or update a user's role."""
         # Check if user exists
-        query = select(UserRole).where(
-            func.lower(UserRole.email) == email.lower()
-        )
+        query = select(UserRole).where(func.lower(UserRole.email) == email.lower())
         result = await self.db.execute(query)
         existing = result.scalar_one_or_none()
 
@@ -69,12 +65,10 @@ class RoleService:
     async def delete_role(self, email: str) -> bool:
         """Remove a user's role assignment (they'll default to viewer)."""
         result = await self.db.execute(
-            delete(UserRole).where(
-                func.lower(UserRole.email) == email.lower()
-            )
+            delete(UserRole).where(func.lower(UserRole.email) == email.lower())
         )
         await self.db.flush()
-        return result.rowcount > 0
+        return result.rowcount > 0  # type: ignore[attr-defined, no-any-return]
 
     async def get_all_roles(self) -> list[UserRole]:
         """Get all role assignments."""
@@ -84,12 +78,10 @@ class RoleService:
 
     async def has_any_admin(self) -> bool:
         """Check if any admin users exist."""
-        query = select(func.count()).select_from(UserRole).where(
-            UserRole.role == Role.ADMIN.value
-        )
+        query = select(func.count()).select_from(UserRole).where(UserRole.role == Role.ADMIN.value)
         result = await self.db.execute(query)
         count = result.scalar()
-        return count > 0
+        return (count or 0) > 0
 
     def can_write(self, role: Role) -> bool:
         """Check if role has write permission."""

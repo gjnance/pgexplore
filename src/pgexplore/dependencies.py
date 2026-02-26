@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi.templating import Jinja2Templates
 
-from pgexplore.config import Settings, get_settings
+from pgexplore.config import get_settings
 
 
 @lru_cache

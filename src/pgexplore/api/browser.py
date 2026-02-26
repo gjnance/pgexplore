@@ -82,16 +82,20 @@ async def get_preferences(
     """
     # No saved preferences for guests
     if not user:
-        return JSONResponse({
-            "where": "",
-            "order": "",
-            "limit": "100",
-        })
+        return JSONResponse(
+            {
+                "where": "",
+                "order": "",
+                "limit": "100",
+            }
+        )
 
     prefs = PreferenceService(db, user.preferred_username)
     table_prefs = await prefs.get_table_prefs(schema, table)
-    return JSONResponse({
-        "where": table_prefs.get("where", ""),
-        "order": table_prefs.get("order", ""),
-        "limit": table_prefs.get("limit", "100"),
-    })
+    return JSONResponse(
+        {
+            "where": table_prefs.get("where", ""),
+            "order": table_prefs.get("order", ""),
+            "limit": table_prefs.get("limit", "100"),
+        }
+    )

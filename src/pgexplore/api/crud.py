@@ -4,7 +4,7 @@ import csv
 import io
 from typing import Any
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,7 +13,7 @@ from pgexplore.auth.azure_ad import User
 from pgexplore.db import get_db
 from pgexplore.db.introspection import get_table_info
 from pgexplore.dependencies import get_templates
-from pgexplore.services import PreferenceService, Role, RoleService, TableService
+from pgexplore.services import PreferenceService, Role, TableService
 
 router = APIRouter(tags=["crud"])
 
@@ -125,7 +125,7 @@ async def get_insert_form(
     relations = await relation_service.get_relations_for_table(schema, table)
 
     # Fetch dropdown options for each relational column
-    relation_options: dict[str, list[tuple]] = {}
+    relation_options: dict[str, list[tuple[Any, str]]] = {}
     for col_name, rule in relations.items():
         relation_options[col_name] = await relation_service.fetch_all_options(rule)
 
@@ -185,7 +185,7 @@ async def get_edit_form(
     relations = await relation_service.get_relations_for_table(schema, table)
 
     # Fetch dropdown options for each relational column
-    relation_options: dict[str, list[tuple]] = {}
+    relation_options: dict[str, list[tuple[Any, str]]] = {}
     for col_name, rule in relations.items():
         relation_options[col_name] = await relation_service.fetch_all_options(rule)
 

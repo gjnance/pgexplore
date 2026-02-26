@@ -107,8 +107,17 @@ async def create_relation(
     display_column = form_data.get("display_column", "")
 
     # Validate required fields
-    if not all([source_schema, source_table, source_column,
-                target_schema, target_table, target_column, display_column]):
+    if not all(
+        [
+            source_schema,
+            source_table,
+            source_column,
+            target_schema,
+            target_table,
+            target_column,
+            display_column,
+        ]
+    ):
         return templates.TemplateResponse(
             request,
             "partials/error.html",
@@ -154,12 +163,10 @@ async def delete_relation(
     _check_admin_permission(user)
     templates = get_templates()
 
-    result = await db.execute(
-        delete(Rule).where(Rule.id == rule_id)
-    )
+    result = await db.execute(delete(Rule).where(Rule.id == rule_id))
     await db.commit()
 
-    if result.rowcount > 0:
+    if result.rowcount > 0:  # type: ignore[attr-defined]
         return templates.TemplateResponse(
             request,
             "partials/success.html",

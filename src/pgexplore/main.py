@@ -1,5 +1,6 @@
 """FastAPI application entry point."""
 
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -7,7 +8,14 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
-from pgexplore.api import admin_router, auth_router, browser_router, crud_router, relations_router, suggest_router
+from pgexplore.api import (
+    admin_router,
+    auth_router,
+    browser_router,
+    crud_router,
+    relations_router,
+    suggest_router,
+)
 from pgexplore.auth import get_current_user
 from pgexplore.auth.azure_ad import User
 from pgexplore.auth.middleware import AuthMiddleware
@@ -17,7 +25,7 @@ from pgexplore.dependencies import get_templates
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Application lifespan handler."""
     yield
     await engine.dispose()
