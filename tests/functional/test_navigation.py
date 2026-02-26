@@ -45,6 +45,6 @@ def test_navigate_to_contacts_shows_table(page: Page, base_url: str) -> None:
 
     PLACEHOLDER — update URL path to match actual routing.
     """
-    page.goto(f"{base_url}/table/sample_data/contacts")
+    page.goto(f"{base_url}/data/sample_data/contacts")
     table = page.locator("table")
     expect(table).to_be_visible()

@@ -1,4 +1,8 @@
-"""Playwright configuration and fixtures for functional tests."""
+"""Playwright configuration for functional tests.
+
+Pass --base-url <url> or set APP_URL env var to run these tests.
+Tests are skipped when neither is provided.
+"""
 
 import os
 
@@ -6,17 +10,11 @@ import pytest
 
 
 @pytest.fixture(scope="session")
-def base_url(request: pytest.FixtureRequest) -> str:
-    """Base URL for functional tests.
-
-    Reads from --base-url CLI arg or APP_URL environment variable.
-    Skips all tests if neither is provided.
-    """
-    url: str | None = request.config.getoption("--base-url", default=None)
-    if url is None:
-        url = os.environ.get("APP_URL")
+def base_url(base_url: str) -> str:
+    """Return base URL, falling back to APP_URL env var. Skip if neither set."""
+    url = base_url or os.environ.get("APP_URL", "")
     if not url:
-        pytest.skip("No base URL provided (use --base-url or APP_URL env var)")
+        pytest.skip("No base URL configured (pass --base-url or set APP_URL env var)")
     return url
 
 
